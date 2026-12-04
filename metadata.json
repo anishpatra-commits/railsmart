@@ -1,0 +1,6 @@
+{
+  "name": "RailSmart",
+  "description": "Railway Ticket Availability & Booking System with PNR status, seat allocation, cancellation refunds, and AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

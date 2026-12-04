@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered train engine body (66dp safe zone is 21 to 87) -->
+    <!-- Pantograph / Roof line -->
+    <path
+        android:fillColor="#E0E6ED"
+        android:pathData="M52,24 L56,24 L58,28 L50,28 Z" />
+    <path
+        android:fillColor="#E0E6ED"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M54,28 L54,32" />
+
+    <!-- Train main body shell -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,34 C42,32 66,32 70,34 C74,36 76,42 76,52 L76,72 C76,75 73,78 70,78 L38,78 C35,78 32,75 32,72 L32,52 C32,42 34,36 38,34 Z" />
+
+    <!-- Windshield window visor -->
+    <path
+        android:fillColor="#0D3B66"
+        android:pathData="M37,42 C37,39 40,38 44,38 L64,38 C68,38 71,39 71,42 L72,50 C72,52 70,53 66,53 L42,53 C38,53 36,52 36,50 Z" />
+
+    <!-- Front Saffron / Amber Speed Stripe -->
+    <path
+        android:fillColor="#F4A261"
+        android:pathData="M33,58 L75,58 L74,65 L34,65 Z" />
+
+    <!-- Twin modern LED Headlights -->
+    <path
+        android:fillColor="#FFE66D"
+        android:pathData="M38,69 A3,3 0 1,0 38,75 A3,3 0 1,0 38,69" />
+    <path
+        android:fillColor="#FFE66D"
+        android:pathData="M70,69 A3,3 0 1,0 70,75 A3,3 0 1,0 70,69" />
+
+    <!-- Center high beam / emblem -->
+    <path
+        android:fillColor="#0D3B66"
+        android:pathData="M52,68 L56,68 L55,73 L53,73 Z" />
+
+    <!-- Cowcatcher / Lower buffer cowcatcher -->
+    <path
+        android:fillColor="#BAC7D5"
+        android:pathData="M35,80 L73,80 L70,84 L38,84 Z" />
+</vector>
