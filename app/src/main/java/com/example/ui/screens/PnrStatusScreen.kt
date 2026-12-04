@@ -3,12 +3,12 @@ package com.example.ui.screens
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,25 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Train
-import com.example.util.WhatsAppHelper
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,7 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,20 +59,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.PassengerEntity
-import com.example.data.entity.RefundEntity
 import com.example.service.RefundCalculator
+import com.example.ui.components.GlossyPillButton
+import com.example.ui.components.LiquidGlassSurface
 import com.example.ui.components.StatusPill
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
-import com.example.ui.theme.RailSaffronContainer
+import com.example.ui.components.TonalElevatedSurface
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
 import com.example.ui.theme.StatusAvailable
+import com.example.ui.theme.StatusAvailableBg
 import com.example.ui.theme.StatusWaitlist
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.CancellationState
 import com.example.ui.viewmodel.RailViewModel
 import com.example.ui.viewmodel.TrackedPnrDetails
-import java.text.SimpleDateFormat
-import java.util.Date
+import com.example.util.WhatsAppHelper
 import java.util.Locale
 
 @Composable
@@ -88,6 +81,8 @@ fun PnrStatusScreen(
     viewModel: RailViewModel,
     modifier: Modifier = Modifier
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val pnrQuery by viewModel.pnrQuery.collectAsState()
     val trackedDetails by viewModel.trackedPnr.collectAsState()
     val pnrError by viewModel.pnrError.collectAsState()
@@ -126,23 +121,21 @@ fun PnrStatusScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(6.dp))
-            // PNR Search Bar
-            Card(
+            LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(26.dp),
+                enableTilt = false,
+                contentPadding = PaddingValues(18.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "PNR Status Enquiry",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        style = MaterialTheme.typography.titleLarge,
+                        color = accent.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Enter your 10-digit Passenger Name Record number to track live status.",
+                        text = "Enter your 10-digit Passenger Name Record to track live berth status.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -162,27 +155,26 @@ fun PnrStatusScreen(
                             },
                             placeholder = { Text("10-digit PNR") },
                             singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            textStyle = TabularMonoStyle,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("pnr_search_input")
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Button(
+                        GlossyPillButton(
                             onClick = {
                                 if (inputPnr.length == 10) viewModel.loadPnrDetails(inputPnr)
                             },
                             enabled = inputPnr.length == 10,
-                            modifier = Modifier
-                                .height(56.dp)
-                                .testTag("pnr_submit_btn"),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary)
+                            minHeight = 56.dp,
+                            contentPadding = PaddingValues(horizontal = 18.dp),
+                            modifier = Modifier.testTag("pnr_submit_btn")
                         ) {
                             Icon(Icons.Default.Search, contentDescription = "Search PNR")
                         }
                     }
 
-                    // PNR Lookup Error Banner
                     if (pnrError != null) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
@@ -194,13 +186,12 @@ fun PnrStatusScreen(
                         )
                     }
 
-                    // Quick PNR Chips from user-scoped bookings
                     if (recentBookings.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Recent Bookings:",
+                            text = "Recent Bookings",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -211,21 +202,23 @@ fun PnrStatusScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             recentBookings.take(5).forEach { b ->
+                                val selected = inputPnr == b.pnr
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (inputPnr == b.pnr) RailNavyPrimary else MaterialTheme.colorScheme.surfaceVariant)
+                                        .clip(CircleShape)
+                                        .background(if (selected) accent.primary else tokens.tonalFill)
                                         .clickable {
                                             inputPnr = b.pnr
                                             viewModel.loadPnrDetails(b.pnr)
                                         }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                        .padding(horizontal = 12.dp, vertical = 7.dp)
                                 ) {
                                     Text(
                                         text = "${b.pnr} (${b.coachClass})",
-                                        fontSize = 12.sp,
+                                        style = TabularMonoStyle,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (inputPnr == b.pnr) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (selected) Color(0xFF04131A) else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -235,24 +228,21 @@ fun PnrStatusScreen(
             }
         }
 
-        // PNR Details Content
         if (trackedDetails != null) {
             val details = trackedDetails!!
             val booking = details.booking
             val train = details.train
 
             item {
-                // E-Ticket Pass Card
-                Card(
+                LiquidGlassSurface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("e_ticket_card"),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    shape = RoundedCornerShape(28.dp),
+                    enableTilt = false,
+                    contentPadding = PaddingValues(18.dp)
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        // Ticket Header: IRCTC / RailSmart Logo & Share
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -261,15 +251,15 @@ fun PnrStatusScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(
                                     modifier = Modifier
-                                        .size(36.dp)
+                                        .size(38.dp)
                                         .clip(CircleShape)
-                                        .background(RailNavyPrimary),
+                                        .background(accent.primary.copy(alpha = 0.16f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Train,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = accent.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -277,13 +267,14 @@ fun PnrStatusScreen(
                                 Column {
                                     Text(
                                         text = "ELECTRONIC RESERVATION SLIP",
-                                        fontSize = 11.sp,
+                                        fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = RailNavyPrimary
+                                        letterSpacing = 0.6.sp,
+                                        color = accent.primary
                                     )
                                     Text(
                                         text = "Indian Railways Reservation",
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -301,9 +292,9 @@ fun PnrStatusScreen(
                                     }
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Send,
+                                        imageVector = Icons.AutoMirrored.Filled.Send,
                                         contentDescription = "Share on WhatsApp",
-                                        tint = Color(0xFF128C7E)
+                                        tint = WhatsAppDarkGreen
                                     )
                                 }
                                 IconButton(
@@ -317,43 +308,43 @@ fun PnrStatusScreen(
                                         context.startActivity(Intent.createChooser(sendIntent, "Share E-Ticket"))
                                     }
                                 ) {
-                                    Icon(Icons.Default.Share, contentDescription = "Share E-Ticket", tint = RailNavyPrimary)
+                                    Icon(Icons.Default.Share, contentDescription = "Share E-Ticket", tint = accent.primary)
                                 }
                             }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // PNR & Booking Status Pill
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(text = "PNR NUMBER", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+                                Text(text = "PNR NUMBER", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     text = booking.pnr,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = TabularMonoStyle,
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Black,
                                     letterSpacing = 1.5.sp,
-                                    color = RailNavyPrimary
+                                    color = accent.primary
                                 )
                             }
                             StatusPill(status = booking.status)
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
-                        TicketDottedDivider()
+                        TicketDottedDivider(color = tokens.tonalBorder)
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Train Info & Journey Timings
                         Text(
                             text = "${train?.number ?: booking.trainNumber} - ${train?.name ?: ""}",
                             fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
+                            fontSize = 16.sp,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -362,75 +353,80 @@ fun PnrStatusScreen(
                         ) {
                             Column {
                                 Text(text = "Departure", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(text = train?.departureTime ?: "--:--", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                Text(text = "${booking.fromStationCode} (${details.fromStation?.city ?: ""})", fontSize = 12.sp)
+                                Text(text = train?.departureTime ?: "--:--", style = TabularMonoStyle, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                                Text(text = "${booking.fromStationCode} (${details.fromStation?.city ?: ""})", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = "Class ${booking.coachClass}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = RailNavyPrimary)
-                                Text(text = booking.journeyDate, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(text = "Class ${booking.coachClass}", style = TabularMonoStyle, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = accent.primary)
+                                Text(text = booking.journeyDate, style = TabularMonoStyle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(text = "Arrival", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(text = train?.arrivalTime ?: "--:--", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                Text(text = "${booking.toStationCode} (${details.toStation?.city ?: ""})", fontSize = 12.sp)
+                                Text(text = train?.arrivalTime ?: "--:--", style = TabularMonoStyle, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                                Text(text = "${booking.toStationCode} (${details.toStation?.city ?: ""})", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
-                        TicketDottedDivider()
+                        TicketDottedDivider(color = tokens.tonalBorder)
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Passenger List Section
                         Text(
                             text = "PASSENGER DETAILS & BERTH ALLOCATION",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = RailNavyPrimary
+                            color = accent.primary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        details.passengers.forEachIndexed { idx, pax ->
-                            PassengerStatusRow(index = idx, passenger = pax)
-                            if (idx < details.passengers.size - 1) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 6.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant
-                                )
+                        TonalElevatedSurface(
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                details.passengers.forEachIndexed { idx, pax ->
+                                    PassengerStatusRow(index = idx, passenger = pax)
+                                    if (idx < details.passengers.size - 1) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(vertical = 8.dp),
+                                            color = tokens.tonalBorder
+                                        )
+                                    }
+                                }
                             }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
-                        TicketDottedDivider()
+                        TicketDottedDivider(color = tokens.tonalBorder)
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Fare & Transaction Info
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text(text = "Booked By", fontSize = 10.sp, color = Color.Gray)
-                                Text(text = "${booking.userName} (${booking.userMobile})", fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                Text(text = "Txn ID: ${booking.transactionId}", fontSize = 10.sp, color = Color.Gray)
+                                Text(text = "Booked By", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(text = "${booking.userName} (${booking.userMobile})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(text = "Txn ID: ${booking.transactionId}", style = TabularMonoStyle, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(text = "Total Fare Paid", fontSize = 10.sp, color = Color.Gray)
-                                Text(text = "₹${booking.totalFare}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = RailNavyPrimary)
-                                Text(text = "Via ${booking.paymentMethod}", fontSize = 10.sp, color = StatusAvailable)
+                                Text(text = "Total Fare Paid", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(text = "₹${booking.totalFare}", style = TabularMonoStyle, fontSize = 17.sp, fontWeight = FontWeight.Black, color = accent.primary)
+                                Text(text = "Via ${booking.paymentMethod}", fontSize = 10.sp, color = StatusAvailable, fontWeight = FontWeight.Bold)
                             }
                         }
 
-                        // Cancellation Action Button (if active passengers remain)
                         val activePassengers = details.passengers.filter { !it.isCancelled }
                         if (activePassengers.isNotEmpty() && booking.status != "CANCELLED") {
                             Spacer(modifier = Modifier.height(16.dp))
                             OutlinedButton(
                                 onClick = { showCancelDialog = true },
+                                shape = CircleShape,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(44.dp)
+                                    .height(46.dp)
                                     .testTag("cancel_ticket_btn"),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusWaitlist)
                             ) {
@@ -440,9 +436,8 @@ fun PnrStatusScreen(
                             }
                         }
 
-                        // WhatsApp Live PNR Status Share Button
                         Spacer(modifier = Modifier.height(10.dp))
-                        Button(
+                        GlossyPillButton(
                             onClick = {
                                 WhatsAppHelper.sharePnrStatusViaWhatsApp(
                                     context = context,
@@ -452,28 +447,26 @@ fun PnrStatusScreen(
                                     passengers = details.passengers
                                 )
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                            shape = RoundedCornerShape(10.dp),
+                            accentColor = WhatsAppDarkGreen,
+                            contentColor = Color(0xFF021A10),
+                            minHeight = 44.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(44.dp)
                                 .testTag("whatsapp_pnr_share_btn")
                         ) {
-                            Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Share Live PNR on WhatsApp", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Share Live PNR on WhatsApp", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         }
                     }
                 }
             }
 
-            // Refund History Section (if any refunds generated)
             if (details.refunds.isNotEmpty()) {
                 item {
-                    Card(
+                    TonalElevatedSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(22.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
@@ -485,16 +478,17 @@ fun PnrStatusScreen(
                                     text = "Refund & Cancellation History",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = RailNavyPrimary
+                                    color = accent.primary
                                 )
                                 Text(
                                     text = "${details.refunds.size} refunded",
+                                    style = TabularMonoStyle,
                                     fontSize = 11.sp,
                                     color = StatusAvailable,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             details.refunds.forEach { ref ->
                                 Row(
@@ -508,12 +502,13 @@ fun PnrStatusScreen(
                                         Text(text = ref.passengerName, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                         Text(
                                             text = "Deduction: ${ref.deductionPercentage}% + Clerkage ₹${ref.clerkageFee}",
+                                            style = TabularMonoStyle,
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
-                                        Text(text = "₹${ref.refundAmount}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = StatusAvailable)
+                                        Text(text = "₹${ref.refundAmount}", style = TabularMonoStyle, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = StatusAvailable)
                                         Text(text = ref.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = StatusAvailable)
                                     }
                                 }
@@ -521,7 +516,7 @@ fun PnrStatusScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            Button(
+                            GlossyPillButton(
                                 onClick = {
                                     WhatsAppHelper.shareRefundReceiptViaWhatsApp(
                                         context = context,
@@ -531,14 +526,14 @@ fun PnrStatusScreen(
                                         refunds = details.refunds
                                     )
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                                shape = RoundedCornerShape(10.dp),
+                                accentColor = WhatsAppDarkGreen,
+                                contentColor = Color(0xFF021A10),
+                                minHeight = 42.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(42.dp)
                                     .testTag("whatsapp_refund_receipt_btn")
                             ) {
-                                Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Share Refund Receipt on WhatsApp", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
@@ -548,35 +543,35 @@ fun PnrStatusScreen(
             }
         } else {
             item {
-                Card(
+                TonalElevatedSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 20.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                        .padding(vertical = 12.dp),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(48.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "No PNR Loaded",
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Enter a valid 10-digit PNR above or select a recent booking.",
+                            text = "Enter a valid 10-digit PNR above or tap a recent booking chip.",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -584,7 +579,7 @@ fun PnrStatusScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(120.dp))
         }
     }
 }
@@ -594,10 +589,11 @@ fun PassengerStatusRow(
     index: Int,
     passenger: PassengerEntity
 ) {
+    val accent = LocalTabAccent.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -606,7 +602,7 @@ fun PassengerStatusRow(
                 text = "${index + 1}. ${passenger.name}",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = if (passenger.isCancelled) Color.Gray else MaterialTheme.colorScheme.onSurface
+                color = if (passenger.isCancelled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "${passenger.gender}/${passenger.age} • ${passenger.berthType}",
@@ -622,23 +618,24 @@ fun PassengerStatusRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StatusPill(status = passenger.currentStatus)
                 Spacer(modifier = Modifier.width(6.dp))
-                if (passenger.currentStatus == "CNF") {
-                    Text(
+                when (passenger.currentStatus) {
+                    "CNF" -> Text(
                         text = "${passenger.allocatedCoach}-${passenger.allocatedBerth}",
-                        fontWeight = FontWeight.ExtraBold,
+                        style = TabularMonoStyle,
+                        fontWeight = FontWeight.Black,
                         fontSize = 13.sp,
-                        color = RailNavyPrimary
+                        color = accent.primary
                     )
-                } else if (passenger.currentStatus == "RAC") {
-                    Text(
+                    "RAC" -> Text(
                         text = "RAC-${passenger.allocatedBerth}",
+                        style = TabularMonoStyle,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                } else if (passenger.currentStatus == "WL") {
-                    Text(
+                    "WL" -> Text(
                         text = "WL-${passenger.allocatedBerth}",
+                        style = TabularMonoStyle,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurface
@@ -658,14 +655,14 @@ fun PassengerStatusRow(
 }
 
 @Composable
-fun TicketDottedDivider() {
+fun TicketDottedDivider(color: Color = Color.LightGray) {
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
     ) {
         drawLine(
-            color = Color.LightGray,
+            color = color,
             start = Offset(0f, 0f),
             end = Offset(size.width, 0f),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f),
@@ -682,12 +679,12 @@ fun CancelTicketDialog(
     onConfirmCancellation: (List<Long>) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val activePassengers = trackedDetails.passengers.filter { !it.isCancelled }
     val selectedIds = remember { mutableStateListOf<Long>().apply { addAll(activePassengers.map { it.id }) } }
-
     val baseFarePerPax = trackedDetails.booking.totalFare / trackedDetails.passengers.size
 
-    // Live Refund Estimation
     val refundCalculations = remember(selectedIds.toList()) {
         selectedIds.mapNotNull { id ->
             val p = activePassengers.find { it.id == id } ?: return@mapNotNull null
@@ -704,11 +701,12 @@ fun CancelTicketDialog(
     val totalEstimatedDeduction = refundCalculations.sumOf { it.deductionAmount }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            modifier = Modifier.padding(16.dp)
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(28.dp),
+            enableTilt = false,
+            tintColor = if (tokens.isDark) Color(0xF00B1020) else Color(0xF8FFFFFF),
+            contentPadding = PaddingValues(20.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
             if (cancellationState is CancellationState.Success) {
                 val refunds = cancellationState.refunds
@@ -717,21 +715,21 @@ fun CancelTicketDialog(
                 val context = LocalContext.current
 
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         modifier = Modifier
                             .size(56.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFE8F5E9)),
+                            .background(StatusAvailableBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF2E7D32),
-                            modifier = Modifier.size(36.dp)
+                            tint = StatusAvailable,
+                            modifier = Modifier.size(34.dp)
                         )
                     }
 
@@ -740,8 +738,7 @@ fun CancelTicketDialog(
                     Text(
                         text = "Cancellation Processed!",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2E7D32)
+                        color = StatusAvailable
                     )
                     Text(
                         text = "${refunds.size} passenger(s) cancelled successfully.",
@@ -751,26 +748,25 @@ fun CancelTicketDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Card(
+                    TonalElevatedSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("PNR Number", fontSize = 12.sp, color = Color.Gray)
-                                Text(trackedDetails.booking.pnr, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("PNR Number", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(trackedDetails.booking.pnr, style = TabularMonoStyle, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Deduction (Fee + Clerkage)", fontSize = 12.sp, color = Color.Gray)
-                                Text("₹${String.format(Locale.US, "%.2f", totalDeduction)}", fontSize = 12.sp, color = StatusWaitlist)
+                                Text("Deduction (Fee + Clerkage)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("₹${String.format(Locale.US, "%.2f", totalDeduction)}", style = TabularMonoStyle, fontSize = 12.sp, color = StatusWaitlist)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(
@@ -778,7 +774,7 @@ fun CancelTicketDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text("Net Refund Initiated", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("₹${String.format(Locale.US, "%.2f", netRefund)}", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = StatusAvailable)
+                                Text("₹${String.format(Locale.US, "%.2f", netRefund)}", style = TabularMonoStyle, fontWeight = FontWeight.Black, fontSize = 16.sp, color = StatusAvailable)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
@@ -791,8 +787,7 @@ fun CancelTicketDialog(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Share Refund Receipt on WhatsApp
-                    Button(
+                    GlossyPillButton(
                         onClick = {
                             WhatsAppHelper.shareRefundReceiptViaWhatsApp(
                                 context = context,
@@ -802,56 +797,52 @@ fun CancelTicketDialog(
                                 refunds = refunds
                             )
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                        shape = RoundedCornerShape(12.dp),
+                        accentColor = WhatsAppDarkGreen,
+                        contentColor = Color(0xFF021A10),
+                        minHeight = 46.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(46.dp)
                             .testTag("whatsapp_receipt_success_btn")
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Share Refund Receipt on WhatsApp", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
+                    GlossyPillButton(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                        minHeight = 44.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
                             .testTag("dismiss_cancellation_success_btn")
                     ) {
-                        Text("Done / View Updated Status", fontWeight = FontWeight.Bold)
+                        Text("Done / View Updated Status", fontWeight = FontWeight.ExtraBold)
                     }
                 }
             } else {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "Cancel Ticket / Refund",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
                         color = StatusWaitlist
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Select passenger(s) to cancel. Waitlist passengers will be promoted automatically.",
+                        text = "Select passenger(s) to cancel. Waitlist passengers promote automatically.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Passenger checkboxes
                     activePassengers.forEach { pax ->
                         val isChecked = selectedIds.contains(pax.id)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     if (isChecked) selectedIds.remove(pax.id) else selectedIds.add(pax.id)
                                 }
@@ -874,14 +865,12 @@ fun CancelTicketDialog(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Refund Calculation Card
-                    Card(
+                    TonalElevatedSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = "Refund Estimation Summary", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(text = "Refund Estimation Summary", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = accent.primary)
                             Spacer(modifier = Modifier.height(4.dp))
                             if (refundCalculations.isNotEmpty()) {
                                 Text(
@@ -892,12 +881,12 @@ fun CancelTicketDialog(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Total Deduction (Charge + Clerkage)", fontSize = 12.sp)
-                                Text("₹${String.format(Locale.US, "%.2f", totalEstimatedDeduction)}", fontSize = 12.sp, color = StatusWaitlist)
+                                Text("Total Deduction", fontSize = 12.sp)
+                                Text("₹${String.format(Locale.US, "%.2f", totalEstimatedDeduction)}", style = TabularMonoStyle, fontSize = 12.sp, color = StatusWaitlist)
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("Net Refund Initiated", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("₹${String.format(Locale.US, "%.2f", totalEstimatedRefund)}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = StatusAvailable)
+                                Text("₹${String.format(Locale.US, "%.2f", totalEstimatedRefund)}", style = TabularMonoStyle, fontWeight = FontWeight.Black, fontSize = 15.sp, color = StatusAvailable)
                             }
                         }
                     }
@@ -917,18 +906,20 @@ fun CancelTicketDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        OutlinedButton(onClick = onDismiss) {
+                        OutlinedButton(onClick = onDismiss, shape = CircleShape) {
                             Text("Keep Ticket")
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Button(
+                        GlossyPillButton(
                             onClick = {
                                 if (selectedIds.isNotEmpty()) {
                                     onConfirmCancellation(selectedIds.toList())
                                 }
                             },
                             enabled = selectedIds.isNotEmpty() && cancellationState !is CancellationState.Loading,
-                            colors = ButtonDefaults.buttonColors(containerColor = StatusWaitlist),
+                            accentColor = StatusWaitlist,
+                            contentColor = Color.White,
+                            minHeight = 42.dp,
                             modifier = Modifier.testTag("confirm_cancellation_btn")
                         ) {
                             if (cancellationState is CancellationState.Loading) {

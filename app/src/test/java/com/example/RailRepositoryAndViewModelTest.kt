@@ -222,14 +222,15 @@ class RailRepositoryAndViewModelTest {
         val loginBad = repository.login("anish@example.com", "Wrong@123")
         assertTrue(loginBad.isFailure)
 
-        // Verify ThemeMode persistence in SharedPreferences via ViewModel
+        // Verify Obsidian Fluid Dark Mode default & ThemeMode persistence via SharedPreferences
         val app = context.applicationContext as Application
         val vm1 = RailViewModel(app)
         assertNull(vm1.currentUser.value) // Starts signed out
-        vm1.setThemeMode(ThemeMode.DARK)
+        assertEquals(ThemeMode.DARK, vm1.themeMode.value)
+        vm1.setThemeMode(ThemeMode.LIGHT)
 
         val vm2 = RailViewModel(app)
-        assertEquals(ThemeMode.DARK, vm2.themeMode.value)
-        vm2.setThemeMode(ThemeMode.SYSTEM)
+        assertEquals(ThemeMode.LIGHT, vm2.themeMode.value)
+        vm2.setThemeMode(ThemeMode.DARK)
     }
 }

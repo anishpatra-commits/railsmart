@@ -51,9 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.ChatMessageEntity
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
 import com.example.ui.viewmodel.RailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +62,8 @@ fun ChatAssistantSheet(
     sheetState: SheetState,
     onDismiss: () -> Unit
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val messages by viewModel.chatMessages.collectAsState()
     val isSending by viewModel.isChatSending.collectAsState()
     var inputText by remember { mutableStateOf("") }
@@ -78,7 +79,8 @@ fun ChatAssistantSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = if (tokens.isDark) Color(0xF2080D1B) else Color(0xFAFFFFFF),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
@@ -86,7 +88,6 @@ fun ChatAssistantSheet(
                 .fillMaxHeight(0.85f)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -95,15 +96,15 @@ fun ChatAssistantSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
-                            .background(RailNavyPrimary),
+                            .background(accent.primary.copy(alpha = 0.18f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = accent.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -111,9 +112,8 @@ fun ChatAssistantSheet(
                     Column {
                         Text(
                             text = "RailSmart AI Assistant",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = RailNavyPrimary
+                            style = MaterialTheme.typography.titleMedium,
+                            color = accent.primary
                         )
                         Text(
                             text = "Live database inquiries • PNR • Fares • Rules",
@@ -126,7 +126,7 @@ fun ChatAssistantSheet(
                 Row {
                     if (messages.isNotEmpty()) {
                         IconButton(onClick = { viewModel.clearChat() }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Clear chat", tint = Color.Gray, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Delete, contentDescription = "Clear chat", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         }
                     }
                     IconButton(onClick = onDismiss) {
@@ -137,12 +137,11 @@ fun ChatAssistantSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Quick Prompt Chips
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
                     "Check my bookings",
@@ -152,26 +151,23 @@ fun ChatAssistantSheet(
                 ).forEach { prompt ->
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(RailNavyContainer.copy(alpha = 0.7f))
-                            .clickable {
-                                viewModel.sendChatMessage(prompt)
-                            }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .clip(CircleShape)
+                            .background(accent.primary.copy(alpha = 0.14f))
+                            .clickable { viewModel.sendChatMessage(prompt) }
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
                     ) {
                         Text(
                             text = prompt,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = RailNavyPrimary
+                            color = accent.primary
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Chat Messages History
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -188,17 +184,17 @@ fun ChatAssistantSheet(
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.SupportAgent, contentDescription = null, tint = RailNavyPrimary, modifier = Modifier.size(48.dp))
+                                Icon(Icons.Default.SupportAgent, contentDescription = null, tint = accent.primary, modifier = Modifier.size(48.dp))
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = "Ask me anything about Indian Railways!",
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
                                 Text(
                                     text = "Try asking for train schedules, PNR statuses, or refund calculations.",
                                     fontSize = 12.sp,
-                                    color = Color.Gray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -215,9 +211,9 @@ fun ChatAssistantSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(start = 12.dp, top = 4.dp)
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = RailNavyPrimary)
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = accent.primary)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("RailSmart AI is typing...", fontSize = 11.sp, color = Color.Gray)
+                            Text("RailSmart AI is typing...", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -225,7 +221,6 @@ fun ChatAssistantSheet(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Input Bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -239,29 +234,31 @@ fun ChatAssistantSheet(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("chat_input_field"),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = CircleShape,
                     maxLines = 3
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                IconButton(
+                LiquidGlassSurface(
+                    shape = CircleShape,
                     onClick = {
                         if (inputText.isNotBlank()) {
                             viewModel.sendChatMessage(inputText)
                             inputText = ""
                         }
                     },
+                    enabled = inputText.isNotBlank() && !isSending,
+                    tintColor = if (inputText.isNotBlank()) accent.primary else tokens.tonalFill,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(CircleShape)
-                        .background(if (inputText.isNotBlank()) RailNavyPrimary else Color.LightGray)
-                        .testTag("send_chat_btn"),
-                    enabled = inputText.isNotBlank() && !isSending
+                        .testTag("send_chat_btn")
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
                         contentDescription = "Send Message",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                        tint = if (inputText.isNotBlank()) Color(0xFF04131A) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .align(Alignment.Center)
                     )
                 }
             }
@@ -271,6 +268,8 @@ fun ChatAssistantSheet(
 
 @Composable
 fun ChatBubble(message: ChatMessageEntity) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val isUser = message.sender == "user"
 
     Row(
@@ -281,21 +280,22 @@ fun ChatBubble(message: ChatMessageEntity) {
             modifier = Modifier
                 .clip(
                     RoundedCornerShape(
-                        topStart = 16.dp,
-                        topEnd = 16.dp,
-                        bottomStart = if (isUser) 16.dp else 4.dp,
-                        bottomEnd = if (isUser) 4.dp else 16.dp
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = if (isUser) 20.dp else 6.dp,
+                        bottomEnd = if (isUser) 6.dp else 20.dp
                     )
                 )
                 .background(
-                    if (isUser) RailNavyPrimary else MaterialTheme.colorScheme.surfaceVariant
+                    if (isUser) accent.primary else tokens.tonalFill
                 )
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 .fillMaxWidth(0.85f)
         ) {
             Text(
                 text = message.message,
-                color = if (isUser) Color.White else MaterialTheme.colorScheme.onSurface,
+                color = if (isUser) Color(0xFF04131A) else MaterialTheme.colorScheme.onSurface,
+                fontWeight = if (isUser) FontWeight.SemiBold else FontWeight.Normal,
                 fontSize = 13.sp,
                 lineHeight = 18.sp
             )

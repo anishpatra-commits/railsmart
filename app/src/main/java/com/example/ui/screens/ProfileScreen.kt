@@ -1,11 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,21 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,11 +42,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
-import com.example.ui.theme.RailSaffronContainer
-import com.example.ui.theme.StatusAvailable
+import com.example.ui.components.GlossyPillButton
+import com.example.ui.components.LiquidGlassSurface
+import com.example.ui.components.TonalElevatedSurface
+import com.example.ui.theme.LocalTabAccent
+import com.example.ui.theme.StatusWaitlist
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.RailViewModel
 import com.example.ui.viewmodel.ThemeMode
 
@@ -65,6 +57,7 @@ fun ProfileScreen(
     onRequireLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = LocalTabAccent.current
     val currentUser by viewModel.currentUser.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
 
@@ -84,49 +77,49 @@ fun ProfileScreen(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Account & Settings",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                style = MaterialTheme.typography.headlineSmall,
+                color = accent.primary
             )
             Text(
-                text = "Personal profile, appearance theme, and alert preferences",
+                text = "Personal profile, Obsidian Fluid / Spatial Daylight theme & alerts",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        // Profile Identity Card
+        // Liquid Glass Identity Hero Card
         item {
-            Card(
+            LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                shape = RoundedCornerShape(28.dp),
+                enableTilt = false,
+                contentPadding = PaddingValues(18.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(60.dp)
+                            .size(62.dp)
                             .clip(CircleShape)
-                            .background(if (user.isAdmin) RailSaffronContainer else RailNavyContainer),
+                            .background(
+                                if (user.isAdmin) accent.secondary.copy(alpha = 0.22f)
+                                else accent.primary.copy(alpha = 0.22f)
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = user.name.split(" ").mapNotNull { it.firstOrNull()?.toString() }.take(2).joinToString(""),
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Black,
                             fontSize = 20.sp,
-                            color = if (user.isAdmin) Color(0xFF5A2500) else RailNavyPrimary
+                            color = if (user.isAdmin) accent.secondary else accent.primary
                         )
                     }
 
@@ -136,33 +129,33 @@ fun ProfileScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = user.name,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
                             if (user.isAdmin) {
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(RailSaffronContainer)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        .clip(CircleShape)
+                                        .background(accent.secondary.copy(alpha = 0.22f))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("ADMIN", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFF5A2500))
+                                    Text("ADMIN", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = accent.secondary)
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
                             text = user.email,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-
                         Text(
                             text = "📱 +91 ${user.mobile}",
+                            style = TabularMonoStyle,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -171,29 +164,27 @@ fun ProfileScreen(
             }
         }
 
-        // THEME PREFERENCE (LIGHT / DARK / SYSTEM)
+        // Theme Preference Card
         item {
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(22.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Palette, contentDescription = null, tint = RailNavyPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Palette, contentDescription = null, tint = accent.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Display & Theme Preference",
+                            text = "Display & Glass Theme",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Choose your preferred appearance mode for daytime and nighttime browsing.",
+                        text = "Switch between Obsidian Fluid (Dark), Spatial Daylight (Light), or System.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -205,24 +196,24 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ThemeOptionTile(
-                            label = "System",
-                            icon = Icons.Default.BrightnessAuto,
-                            isSelected = themeMode == ThemeMode.SYSTEM,
-                            onClick = { viewModel.setThemeMode(ThemeMode.SYSTEM) },
+                            label = "Obsidian",
+                            icon = Icons.Default.DarkMode,
+                            isSelected = themeMode == ThemeMode.DARK,
+                            onClick = { viewModel.setThemeMode(ThemeMode.DARK) },
                             modifier = Modifier.weight(1f)
                         )
                         ThemeOptionTile(
-                            label = "Light",
+                            label = "Daylight",
                             icon = Icons.Default.LightMode,
                             isSelected = themeMode == ThemeMode.LIGHT,
                             onClick = { viewModel.setThemeMode(ThemeMode.LIGHT) },
                             modifier = Modifier.weight(1f)
                         )
                         ThemeOptionTile(
-                            label = "Dark",
-                            icon = Icons.Default.DarkMode,
-                            isSelected = themeMode == ThemeMode.DARK,
-                            onClick = { viewModel.setThemeMode(ThemeMode.DARK) },
+                            label = "System",
+                            icon = Icons.Default.BrightnessAuto,
+                            isSelected = themeMode == ThemeMode.SYSTEM,
+                            onClick = { viewModel.setThemeMode(ThemeMode.SYSTEM) },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -230,65 +221,67 @@ fun ProfileScreen(
             }
         }
 
-        // SMS NOTIFICATIONS & ALERTS TOGGLE
+        // SMS Toggle Card
         item {
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(22.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Sms, contentDescription = null, tint = RailNavyPrimary, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = "SMS Journey Alerts",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp
-                                )
-                                Text(
-                                    text = "Receive simulated SMS notifications for booking confirmations, waitlist promotions, and 24h departure reminders.",
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    lineHeight = 15.sp
-                                )
-                            }
+                        Icon(Icons.Default.Sms, contentDescription = null, tint = accent.primary, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "SMS Journey Alerts",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                            Text(
+                                text = "Simulated SMS notifications for bookings, RAC promotions, and 24h reminders.",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 15.sp
+                            )
                         }
-
-                        Switch(
-                            checked = user.smsNotificationsEnabled,
-                            onCheckedChange = { viewModel.toggleSmsNotifications(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = RailNavyPrimary
-                            ),
-                            modifier = Modifier.testTag("sms_toggle_switch")
-                        )
                     }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Switch(
+                        checked = user.smsNotificationsEnabled,
+                        onCheckedChange = { viewModel.toggleSmsNotifications(it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF04131A),
+                            checkedTrackColor = accent.primary
+                        ),
+                        modifier = Modifier.testTag("sms_toggle_switch")
+                    )
                 }
             }
         }
 
-        // Quick Account Switcher for Demo
+        // Quick Account Switcher
         item {
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                shape = RoundedCornerShape(22.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Demo Account Quick Switch",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.primary
+                        color = accent.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -305,57 +298,59 @@ fun ProfileScreen(
                     ) {
                         OutlinedButton(
                             onClick = { viewModel.login("user@railsmart.in", "User@123") },
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("👤 Test Passenger", fontSize = 11.sp)
+                            Text("👤 Test User", fontSize = 11.sp)
                         }
 
                         OutlinedButton(
                             onClick = { viewModel.login("admin@railsmart.in", "Admin@123") },
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("🛡️ Administrator", fontSize = 11.sp)
+                            Text("🛡️ Admin", fontSize = 11.sp)
                         }
                     }
                 }
             }
         }
 
-        // WhatsApp OTP Login & Logout Actions
+        // Actions
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
+                GlossyPillButton(
                     onClick = { viewModel.logout() },
+                    accentColor = WhatsAppDarkGreen,
+                    contentColor = Color(0xFF021A10),
+                    minHeight = 48.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("whatsapp_login_switch_btn"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("whatsapp_login_switch_btn")
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("💬 Switch Account / WhatsApp OTP Login", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Switch Account / WhatsApp OTP", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
 
-                Button(
+                GlossyPillButton(
                     onClick = { viewModel.logout() },
+                    accentColor = StatusWaitlist,
+                    contentColor = Color.White,
+                    minHeight = 48.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("logout_btn"),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.9f)),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("logout_btn")
                 ) {
-                    Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Log Out", fontWeight = FontWeight.Bold)
+                    Text("Log Out", fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
 
         item {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(120.dp))
         }
     }
 }
@@ -368,38 +363,31 @@ fun ThemeOptionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .border(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = if (isSelected) RailNavyPrimary else Color.LightGray.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(12.dp)
-            ),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) RailNavyContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surface
-        )
+    val accent = LocalTabAccent.current
+    LiquidGlassSurface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        onClick = onClick,
+        tintColor = if (isSelected) accent.primary.copy(alpha = 0.22f) else null,
+        borderColor = if (isSelected) accent.primary else null,
+        contentPadding = PaddingValues(vertical = 12.dp, horizontal = 8.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isSelected) RailNavyPrimary else Color.Gray,
-                modifier = Modifier.size(24.dp)
+                tint = if (isSelected) accent.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = label,
                 fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) RailNavyPrimary else MaterialTheme.colorScheme.onSurface
+                color = if (isSelected) accent.primary else MaterialTheme.colorScheme.onSurface
             )
         }
     }

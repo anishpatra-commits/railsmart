@@ -1,11 +1,11 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,17 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,25 +42,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.ClassInventoryEntity
 import com.example.data.entity.StationEntity
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
 import com.example.ui.theme.StatusAvailable
 import com.example.ui.theme.StatusAvailableBg
 import com.example.ui.theme.StatusRAC
 import com.example.ui.theme.StatusRACBg
 import com.example.ui.theme.StatusWaitlist
 import com.example.ui.theme.StatusWaitlistBg
+import com.example.ui.theme.TabularMonoStyle
 
 @Composable
 fun QuotaBadge(
     inventory: ClassInventoryEntity?,
     modifier: Modifier = Modifier
 ) {
+    val tokens = LocalGlassTokens.current
     if (inventory == null) {
         BadgeContainer(
             text = "NOT RUN",
-            bg = Color(0xFFECEFF1),
-            textColor = Color(0xFF546E7A),
+            bg = if (tokens.isDark) Color(0x1E94A3B8) else Color(0xFFECEFF1),
+            textColor = if (tokens.isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
             modifier = modifier
         )
         return
@@ -113,11 +111,15 @@ fun StatusPill(
     status: String,
     modifier: Modifier = Modifier
 ) {
+    val tokens = LocalGlassTokens.current
     val (bg, textColor) = when (status) {
         "CNF", "CONFIRMED" -> StatusAvailableBg to StatusAvailable
         "RAC" -> StatusRACBg to StatusRAC
         "WL", "WAITLIST" -> StatusWaitlistBg to StatusWaitlist
-        "CAN", "CANCELLED", "PARTIAL_CANCELLED" -> Color(0xFFECEFF1) to Color(0xFF546E7A)
+        "CAN", "CANCELLED", "PARTIAL_CANCELLED" -> {
+            if (tokens.isDark) Color(0x2294A3B8) to Color(0xFFCBD5E1)
+            else Color(0xFFECEFF1) to Color(0xFF475569)
+        }
         else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -138,15 +140,16 @@ private fun BadgeContainer(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(CircleShape)
             .background(bg)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             color = textColor,
-            fontSize = 12.sp,
+            style = TabularMonoStyle,
+            fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -160,29 +163,28 @@ fun StationPickerDialog(
     onStationSelected: (StationEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     var searchQuery by remember { mutableStateOf("") }
     val filtered = remember(searchQuery, stations) {
         if (searchQuery.isBlank()) stations else {
             stations.filter {
                 it.name.contains(searchQuery, ignoreCase = true) ||
-                it.code.contains(searchQuery, ignoreCase = true) ||
-                it.city.contains(searchQuery, ignoreCase = true)
+                    it.code.contains(searchQuery, ignoreCase = true) ||
+                    it.city.contains(searchQuery, ignoreCase = true)
             }
         }
     }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            modifier = Modifier.padding(16.dp)
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(28.dp),
+            enableTilt = false,
+            tintColor = if (tokens.isDark) Color(0xEE0B1020) else Color(0xF5FFFFFF),
+            contentPadding = PaddingValues(20.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(20.dp)
-                    .fillMaxWidth()
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -191,8 +193,7 @@ fun StationPickerDialog(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = RailNavyPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close dialog")
@@ -204,9 +205,10 @@ fun StationPickerDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search by station name or code (e.g. NDLS)") },
+                    placeholder = { Text("Search station name or code (e.g. NDLS)") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("station_search_input")
@@ -217,19 +219,17 @@ fun StationPickerDialog(
                 LazyColumn(
                     modifier = Modifier
                         .height(320.dp)
-                        .fillMaxWidth()
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(filtered) { station ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable {
-                                    onStationSelected(station)
-                                    onDismiss()
-                                },
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(12.dp)
+                        TonalElevatedSurface(
+                            shape = RoundedCornerShape(16.dp),
+                            onClick = {
+                                onStationSelected(station)
+                                onDismiss()
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
@@ -239,16 +239,17 @@ fun StationPickerDialog(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(40.dp)
+                                        .size(42.dp)
                                         .clip(CircleShape)
-                                        .background(RailNavyPrimary.copy(alpha = 0.1f)),
+                                        .background(accent.primary.copy(alpha = 0.16f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = station.code.take(3),
+                                        text = station.code.take(4),
+                                        style = TabularMonoStyle,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp,
-                                        color = RailNavyPrimary
+                                        fontSize = 11.sp,
+                                        color = accent.primary
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -256,11 +257,12 @@ fun StationPickerDialog(
                                     Text(
                                         text = "${station.name} (${station.code})",
                                         fontWeight = FontWeight.SemiBold,
-                                        fontSize = 15.sp
+                                        fontSize = 14.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = "${station.city}, ${station.state} • ${station.zone}",
-                                        fontSize = 12.sp,
+                                        fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }

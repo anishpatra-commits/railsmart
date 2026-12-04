@@ -1,10 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,23 +21,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Train
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,18 +43,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.ClassInventoryEntity
-import com.example.data.entity.TrainEntity
+import com.example.ui.components.GlossyPillButton
+import com.example.ui.components.LiquidGlassSurface
 import com.example.ui.components.QuotaBadge
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
+import com.example.ui.components.TonalElevatedSurface
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
 import com.example.ui.theme.StatusAvailable
 import com.example.ui.theme.StatusWaitlist
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.RailViewModel
 import java.util.Locale
 
@@ -70,6 +65,8 @@ fun AdminScreen(
     viewModel: RailViewModel,
     modifier: Modifier = Modifier
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val totalRevenue by viewModel.totalRevenue.collectAsState()
     val totalBookings by viewModel.totalBookingsCount.collectAsState()
     val totalCancellations by viewModel.cancellationsCount.collectAsState()
@@ -104,9 +101,8 @@ fun AdminScreen(
                 Column {
                     Text(
                         text = "Admin Console",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = accent.primary
                     )
                     Text(
                         text = "System metrics, quota management & train inventory",
@@ -116,17 +112,17 @@ fun AdminScreen(
                 }
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
-                        .background(RailNavyPrimary),
+                        .background(accent.primary.copy(alpha = 0.18f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = accent.primary, modifier = Modifier.size(21.dp))
                 }
             }
         }
 
-        // Metrics Summary Cards
+        // Liquid Glass Hero KPI Cards
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -143,7 +139,7 @@ fun AdminScreen(
                     title = "Bookings",
                     value = totalBookings.toString(),
                     icon = Icons.Default.ConfirmationNumber,
-                    color = RailNavyPrimary,
+                    color = accent.primary,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
@@ -156,23 +152,21 @@ fun AdminScreen(
             }
         }
 
-        // Demo / Educational notice
         item {
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                shape = RoundedCornerShape(18.dp)
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "ℹ️ Educational & Simulation Notice",
+                        text = "ℹ️ Simulation Control Notice",
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary
+                        color = accent.primary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "All payments, PNR allocations, and SMS dispatches are simulated locally. You can adjust real-time class quotas below to test RAC and Waitlist overflow scenarios.",
+                        text = "Adjust class quotas below to test live AVL, RAC, and Waitlist overflow cascades.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -180,12 +174,10 @@ fun AdminScreen(
             }
         }
 
-        // Real-Time Train Inventory Quotas List
         item {
             Text(
-                text = "Train Quota Management (${searchResults.size} Trains Active)",
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
+                text = "Train Quota Management (${searchResults.size} Active)",
+                style = MaterialTheme.typography.titleMedium
             )
         }
 
@@ -193,13 +185,11 @@ fun AdminScreen(
             val train = result.train
             val invMap = result.inventories
 
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(22.dp)
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -209,17 +199,19 @@ fun AdminScreen(
                             text = "${train.number} ${train.name}",
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.primary
+                            color = accent.primary,
+                            modifier = Modifier.weight(1f)
                         )
                         Text(
                             text = "${train.fromStationCode} ➔ ${train.toStationCode}",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            style = TabularMonoStyle,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    HorizontalDivider(color = tokens.tonalBorder)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     invMap.values.forEach { inv ->
@@ -233,11 +225,13 @@ fun AdminScreen(
                             Column {
                                 Text(
                                     text = "Class ${inv.coachClass} (Total: ${inv.totalSeats})",
+                                    style = TabularMonoStyle,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 13.sp
                                 )
                                 Text(
                                     text = "Avail: ${inv.availableSeats} • RAC: ${inv.racSeats} • WL: ${inv.waitlistSeats}",
+                                    style = TabularMonoStyle,
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -245,12 +239,12 @@ fun AdminScreen(
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 QuotaBadge(inventory = inv)
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
                                 IconButton(
                                     onClick = { editingInventory = inv },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Edit Quota", tint = RailNavyPrimary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Edit, contentDescription = "Edit Quota", tint = accent.primary, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -260,7 +254,7 @@ fun AdminScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(120.dp))
         }
     }
 }
@@ -269,31 +263,33 @@ fun AdminScreen(
 fun MetricCard(
     title: String,
     value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    LiquidGlassSurface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(22.dp),
+        contentPadding = PaddingValues(12.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
+        Column(horizontalAlignment = Alignment.Start) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
-                    .background(color.copy(alpha = 0.12f)),
+                    .background(color.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = value, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = value,
+                style = TabularMonoStyle,
+                fontWeight = FontWeight.Black,
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Text(text = title, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -306,27 +302,30 @@ fun EditInventoryDialog(
     onSave: (ClassInventoryEntity) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     var availSeats by remember { mutableIntStateOf(inventory.availableSeats) }
     var racSeats by remember { mutableIntStateOf(inventory.racSeats) }
     var wlSeats by remember { mutableIntStateOf(inventory.waitlistSeats) }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            modifier = Modifier.padding(16.dp)
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(28.dp),
+            enableTilt = false,
+            tintColor = if (tokens.isDark) Color(0xF00B1020) else Color(0xF8FFFFFF),
+            contentPadding = PaddingValues(20.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "Edit Quota: ${inventory.trainNumber} (${inventory.coachClass})",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = RailNavyPrimary
+                    color = accent.primary
                 )
                 Text(
                     text = "Date: ${inventory.journeyDate} • Total Capacity: ${inventory.totalSeats}",
-                    fontSize = 12.sp,
+                    style = TabularMonoStyle,
+                    fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -337,6 +336,8 @@ fun EditInventoryDialog(
                     onValueChange = { availSeats = it.toIntOrNull() ?: 0 },
                     label = { Text("Available Confirmed Seats") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = TabularMonoStyle,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -345,8 +346,10 @@ fun EditInventoryDialog(
                 OutlinedTextField(
                     value = racSeats.toString(),
                     onValueChange = { racSeats = it.toIntOrNull() ?: 0 },
-                    label = { Text("RAC Seats (Reservation Against Cancellation)") },
+                    label = { Text("RAC Seats Issued") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = TabularMonoStyle,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -355,8 +358,10 @@ fun EditInventoryDialog(
                 OutlinedTextField(
                     value = wlSeats.toString(),
                     onValueChange = { wlSeats = it.toIntOrNull() ?: 0 },
-                    label = { Text("Waitlist (WL) Seats") },
+                    label = { Text("Waitlist (WL) Seats Issued") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = TabularMonoStyle,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -366,14 +371,11 @@ fun EditInventoryDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Button(
-                        onClick = onDismiss,
-                        colors = ButtonDefaults.outlinedButtonColors()
-                    ) {
+                    OutlinedButton(onClick = onDismiss, shape = CircleShape) {
                         Text("Cancel")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(
+                    GlossyPillButton(
                         onClick = {
                             onSave(
                                 inventory.copy(
@@ -383,9 +385,9 @@ fun EditInventoryDialog(
                                 )
                             )
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary)
+                        minHeight = 42.dp
                     ) {
-                        Text("Save Quota")
+                        Text("Save Quota", fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }

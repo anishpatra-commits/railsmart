@@ -205,8 +205,8 @@ class RailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun loadSavedThemeMode(): ThemeMode {
-        val raw = prefs.getString("theme_mode", ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
-        return runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
+        val raw = prefs.getString("theme_mode", ThemeMode.DARK.name) ?: ThemeMode.DARK.name
+        return runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.DARK)
     }
 
     private fun getTomorrowDateString(): String {

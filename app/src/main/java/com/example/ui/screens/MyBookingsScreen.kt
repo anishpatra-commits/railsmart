@@ -1,10 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,22 +19,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.BookOnline
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ConfirmationNumber
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Train
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.ui.platform.LocalContext
-import com.example.ui.theme.StatusWaitlist
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,19 +36,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.BookingEntity
+import com.example.ui.components.GlossyPillButton
+import com.example.ui.components.LiquidGlassSurface
 import com.example.ui.components.StatusPill
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.StatusAvailable
+import com.example.ui.components.TonalElevatedSurface
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
+import com.example.ui.theme.StatusWaitlist
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.RailViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.util.WhatsAppHelper
 
 @Composable
 fun MyBookingsScreen(
@@ -62,6 +60,7 @@ fun MyBookingsScreen(
     onViewTicket: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = LocalTabAccent.current
     val allBookings by viewModel.allBookings.collectAsState()
     val currentUser by viewModel.currentUser.collectAsState()
     val bookings = if (currentUser?.isAdmin == true) allBookings
@@ -75,48 +74,54 @@ fun MyBookingsScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            LiquidGlassSurface(
+                shape = RoundedCornerShape(24.dp),
+                enableTilt = false,
+                contentPadding = PaddingValues(16.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Column {
-                    Text(
-                        text = "My Bookings",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "Access your electronic tickets and journey records",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(RailNavyContainer)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "${bookings.size} Trips",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        color = RailNavyPrimary
-                    )
+                    Column {
+                        Text(
+                            text = "My Trips",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = accent.primary
+                        )
+                        Text(
+                            text = "Electronic reservation records & tickets",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(accent.primary.copy(alpha = 0.16f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "${bookings.size} Trips",
+                            style = TabularMonoStyle,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = accent.primary
+                        )
+                    }
                 }
             }
         }
 
         if (bookings.isEmpty()) {
             item {
-                Card(
+                TonalElevatedSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 40.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        .padding(vertical = 24.dp),
+                    shape = RoundedCornerShape(24.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -127,8 +132,8 @@ fun MyBookingsScreen(
                         Icon(
                             imageVector = Icons.Default.ConfirmationNumber,
                             contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(56.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(52.dp)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
@@ -140,8 +145,8 @@ fun MyBookingsScreen(
                         Text(
                             text = "Reserve your train seats on the Search screen to view tickets here.",
                             fontSize = 12.sp,
-                            color = Color.Gray,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -156,7 +161,7 @@ fun MyBookingsScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(120.dp))
         }
     }
 }
@@ -167,15 +172,15 @@ fun BookingCard(
     onViewTicket: () -> Unit
 ) {
     val context = LocalContext.current
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
 
-    Card(
+    TonalElevatedSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onViewTicket() }
             .testTag("booking_card_${booking.pnr}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(22.dp),
+        onClick = onViewTicket
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -186,15 +191,15 @@ fun BookingCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(36.dp)
                             .clip(CircleShape)
-                            .background(RailNavyContainer),
+                            .background(accent.primary.copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Train,
                             contentDescription = null,
-                            tint = RailNavyPrimary,
+                            tint = accent.primary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -202,12 +207,14 @@ fun BookingCard(
                     Column {
                         Text(
                             text = "PNR ${booking.pnr}",
-                            fontWeight = FontWeight.Bold,
+                            style = TabularMonoStyle,
+                            fontWeight = FontWeight.Black,
                             fontSize = 15.sp,
-                            color = MaterialTheme.colorScheme.primary
+                            color = accent.primary
                         )
                         Text(
                             text = "Train #${booking.trainNumber} • Class ${booking.coachClass}",
+                            style = TabularMonoStyle,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -216,36 +223,33 @@ fun BookingCard(
                 StatusPill(status = booking.status)
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Route & Date
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "Origin", fontSize = 10.sp, color = Color.Gray)
-                    Text(text = booking.fromStationCode, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(text = "Origin", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = booking.fromStationCode, style = TabularMonoStyle, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = accent.primary,
+                    modifier = Modifier.size(18.dp)
+                )
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "Destination", fontSize = 10.sp, color = Color.Gray)
-                    Text(text = booking.toStationCode, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(text = "Destination", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = booking.toStationCode, style = TabularMonoStyle, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            HorizontalDivider(color = tokens.tonalBorder)
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -254,24 +258,23 @@ fun BookingCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "Journey Date", fontSize = 10.sp, color = Color.Gray)
-                    Text(text = booking.journeyDate, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text(text = "Journey Date", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = booking.journeyDate, style = TabularMonoStyle, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "Fare Paid", fontSize = 10.sp, color = Color.Gray)
-                    Text(text = "₹${booking.totalFare}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                    Text(text = "Fare Paid", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = "₹${booking.totalFare}", style = TabularMonoStyle, fontWeight = FontWeight.Black, fontSize = 15.sp, color = accent.primary)
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Action Buttons: WhatsApp Ticket & Cancel/Refund
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                GlossyPillButton(
                     onClick = {
                         val message = """
                             🎫 *RAILSMART E-TICKET*
@@ -284,20 +287,17 @@ fun BookingCard(
                             
                             Wish you a safe journey! 🚂
                         """.trimIndent()
-                        com.example.util.WhatsAppHelper.openWhatsAppMessage(context, booking.userMobile, message)
+                        WhatsAppHelper.openWhatsAppMessage(context, booking.userMobile, message)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF128C7E)),
-                    shape = RoundedCornerShape(8.dp),
+                    accentColor = WhatsAppDarkGreen,
+                    contentColor = Color(0xFF021A10),
+                    minHeight = 38.dp,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .height(38.dp)
                         .testTag("whatsapp_booking_btn_${booking.pnr}")
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Send,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("WhatsApp", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
@@ -305,33 +305,29 @@ fun BookingCard(
                 if (booking.status != "CANCELLED") {
                     OutlinedButton(
                         onClick = onViewTicket,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusWaitlist),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1.1f)
                             .height(38.dp)
                             .testTag("cancel_booking_btn_${booking.pnr}")
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Cancel,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp)
-                        )
+                        Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Cancel / Refund", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Cancel", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
-                Button(
+                GlossyPillButton(
                     onClick = onViewTicket,
-                    colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary),
-                    shape = RoundedCornerShape(8.dp),
+                    minHeight = 38.dp,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     modifier = Modifier
-                        .weight(1f)
-                        .height(38.dp)
+                        .weight(0.95f)
                         .testTag("view_booking_btn_${booking.pnr}")
                 ) {
-                    Text("Details", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Details", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

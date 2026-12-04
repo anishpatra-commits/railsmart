@@ -1,12 +1,11 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,12 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Train
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,11 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.entity.ClassInventoryEntity
 import com.example.data.entity.TrainEntity
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
-import com.example.ui.theme.RailSaffronContainer
-import com.example.ui.theme.RailSaffronOnContainer
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
+import com.example.ui.theme.StatusAvailable
+import com.example.ui.theme.StatusAvailableBg
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.TrainWithAvailability
 
 @Composable
@@ -55,48 +49,62 @@ fun TrainSearchCard(
 ) {
     val train = trainWithAvail.train
     val invMap = trainWithAvail.inventories
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     val isSubRoute = !trainWithAvail.isConnecting &&
         (trainWithAvail.searchedFromCode != train.fromStationCode ||
             trainWithAvail.searchedToCode != train.toStationCode)
 
-    Card(
+    // Disciplined placement: clean tonal elevated card for list results (sharp typography, no glass soup)
+    TonalElevatedSurface(
         modifier = modifier
             .fillMaxWidth()
             .testTag("train_card_${train.number}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(24.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             // Train Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(38.dp)
                             .clip(CircleShape)
-                            .background(RailNavyContainer),
+                            .background(accent.primary.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Train,
                             contentDescription = null,
-                            tint = RailNavyPrimary,
-                            modifier = Modifier.size(20.dp)
+                            tint = accent.primary,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text(
-                            text = "${train.number} ${train.name}",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = train.number,
+                                style = TabularMonoStyle,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 14.sp,
+                                color = accent.primary
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = train.name,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                         Text(
                             text = "Runs: ${train.runsOnDays}",
                             fontSize = 11.sp,
@@ -105,22 +113,22 @@ fun TrainSearchCard(
                     }
                 }
 
-                // Train Type & Verification Tags
+                // Train Type & NTES Badge
                 Column(horizontalAlignment = Alignment.End) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(CircleShape)
                             .background(
-                                if (train.trainType == "VANDE_BHARAT") RailSaffronContainer
-                                else RailNavyContainer
+                                if (train.trainType == "VANDE_BHARAT") accent.secondary.copy(alpha = 0.18f)
+                                else accent.primary.copy(alpha = 0.14f)
                             )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = train.trainType.replace("_", " "),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (train.trainType == "VANDE_BHARAT") RailSaffronOnContainer else RailNavyPrimary
+                            color = if (train.trainType == "VANDE_BHARAT") accent.secondary else accent.primary
                         )
                     }
 
@@ -128,15 +136,15 @@ fun TrainSearchCard(
                         Spacer(modifier = Modifier.height(4.dp))
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFE8F5E9))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .clip(CircleShape)
+                                .background(StatusAvailableBg)
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "✓ NTES Verified",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2E7D32)
+                                color = StatusAvailable
                             )
                         }
                     }
@@ -144,53 +152,53 @@ fun TrainSearchCard(
             }
 
             if (isSubRoute) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(RailNavyContainer.copy(alpha = 0.65f))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(accent.primary.copy(alpha = 0.12f))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = "Boarding & Alighting: ${trainWithAvail.searchedFromCode} ➔ ${trainWithAvail.searchedToCode} (Full route: ${train.fromStationCode} ➔ ${train.toStationCode})",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = RailNavyPrimary
+                        color = accent.primary
                     )
                 }
             }
 
             if (trainWithAvail.isConnecting) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(RailSaffronContainer.copy(alpha = 0.6f))
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(accent.secondary.copy(alpha = 0.14f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "🔄 Connecting Hub Junction:",
+                                text = "🔄 Connecting Hub:",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
-                                color = Color(0xFF5A2500)
+                                color = accent.secondary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "${trainWithAvail.connectingHub?.name ?: "Junction"} (${trainWithAvail.connectingHub?.code ?: ""})",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 11.sp,
-                                color = Color(0xFF5A2500)
+                                color = accent.secondary
                             )
                         }
                         trainWithAvail.secondLegTrain?.let { t2 ->
                             Text(
                                 text = "Leg 1: #${train.number} ${train.name} ➔ Leg 2: #${t2.number} ${t2.name}",
                                 fontSize = 10.sp,
-                                color = Color(0xFF5A2500)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -199,7 +207,7 @@ fun TrainSearchCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Timings & Duration
+            // Timings & Duration (Tabular Monospace)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -208,13 +216,14 @@ fun TrainSearchCard(
                 Column(horizontalAlignment = Alignment.Start) {
                     Text(
                         text = train.departureTime,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = TabularMonoStyle,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "${train.fromStationCode} (${trainWithAvail.fromStation?.city ?: ""})",
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -222,9 +231,10 @@ fun TrainSearchCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "${train.durationMinutes / 60}h ${train.durationMinutes % 60}m",
+                        style = TabularMonoStyle,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = RailNavyPrimary
+                        fontWeight = FontWeight.Bold,
+                        color = accent.primary
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -232,50 +242,51 @@ fun TrainSearchCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .width(36.dp)
-                                .height(2.dp)
-                                .background(Color.LightGray)
+                                .width(34.dp)
+                                .height(1.5.dp)
+                                .background(tokens.tonalBorder)
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
-                            tint = RailNavyPrimary,
-                            modifier = Modifier.size(16.dp)
+                            tint = accent.primary,
+                            modifier = Modifier.size(15.dp)
                         )
                         Box(
                             modifier = Modifier
-                                .width(36.dp)
-                                .height(2.dp)
-                                .background(Color.LightGray)
+                                .width(34.dp)
+                                .height(1.5.dp)
+                                .background(tokens.tonalBorder)
                         )
                     }
                     Text(
-                        text = "${train.intermediateStops.split(',').size} Stops",
+                        text = "${train.intermediateStops.split(',').filter { it.isNotBlank() }.size} Stops",
+                        style = TabularMonoStyle,
                         fontSize = 10.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = train.arrivalTime,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = TabularMonoStyle,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "${train.toStationCode} (${trainWithAvail.toStation?.city ?: ""})",
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            HorizontalDivider(color = tokens.tonalBorder)
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Classes & Availability Horizontal Row
             val availableClasses = listOf(
                 "1A" to train.baseFare1A,
                 "2A" to train.baseFare2A,
@@ -299,7 +310,7 @@ fun TrainSearchCard(
                     text = "Leg 1: #${train.number} (${trainWithAvail.searchedFromCode} ➔ $hubCode)",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = accent.primary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -309,11 +320,10 @@ fun TrainSearchCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     availableClasses.forEach { (cClass, fare) ->
-                        val inv = invMap[cClass]
                         ClassQuotaCard(
                             coachClass = cClass,
                             fare = fare,
-                            inventory = inv,
+                            inventory = invMap[cClass],
                             onClick = { onBookClass(train, cClass, trainWithAvail.searchedFromCode, hubCode) }
                         )
                     }
@@ -324,7 +334,7 @@ fun TrainSearchCard(
                     text = "Leg 2: #${t2.number} ${t2.name} ($hubCode ➔ ${trainWithAvail.searchedToCode})",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = accent.secondary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -334,11 +344,10 @@ fun TrainSearchCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     leg2Classes.forEach { (cClass, fare) ->
-                        val inv = trainWithAvail.secondLegInventories[cClass]
                         ClassQuotaCard(
                             coachClass = cClass,
                             fare = fare,
-                            inventory = inv,
+                            inventory = trainWithAvail.secondLegInventories[cClass],
                             onClick = { onBookClass(t2, cClass, hubCode, trainWithAvail.searchedToCode) }
                         )
                     }
@@ -351,11 +360,10 @@ fun TrainSearchCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     availableClasses.forEach { (cClass, fare) ->
-                        val inv = invMap[cClass]
                         ClassQuotaCard(
                             coachClass = cClass,
                             fare = fare,
-                            inventory = inv,
+                            inventory = invMap[cClass],
                             onClick = {
                                 onBookClass(
                                     train,
@@ -380,19 +388,16 @@ fun ClassQuotaCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val accent = LocalTabAccent.current
+    LiquidGlassSurface(
         modifier = modifier
-            .width(115.dp)
-            .clickable { onClick() }
+            .width(122.dp)
             .testTag("class_card_${coachClass}"),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        border = CardDefaults.outlinedCardBorder()
+        shape = RoundedCornerShape(18.dp),
+        onClick = onClick,
+        contentPadding = PaddingValues(11.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
+        Column(horizontalAlignment = Alignment.Start) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -400,27 +405,28 @@ fun ClassQuotaCard(
             ) {
                 Text(
                     text = coachClass,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Black,
                     fontSize = 14.sp,
-                    color = RailNavyPrimary
+                    color = accent.primary
                 )
                 Text(
                     text = "₹$fare",
+                    style = TabularMonoStyle,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(7.dp))
             QuotaBadge(inventory = inventory)
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(7.dp))
             Text(
-                text = "Tap to Book",
+                text = "Tap to Book ➔",
                 fontSize = 10.sp,
-                color = RailNavyPrimary,
-                fontWeight = FontWeight.SemiBold
+                color = accent.primary,
+                fontWeight = FontWeight.Bold
             )
         }
     }

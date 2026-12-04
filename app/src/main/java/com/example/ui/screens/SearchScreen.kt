@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,28 +21,24 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -60,9 +57,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,12 +74,14 @@ import androidx.compose.ui.unit.sp
 import com.example.data.entity.StationEntity
 import com.example.data.entity.TrainEntity
 import com.example.ui.components.BookingDialog
+import com.example.ui.components.GlossyPillButton
+import com.example.ui.components.LiquidGlassSurface
 import com.example.ui.components.StationPickerDialog
+import com.example.ui.components.TonalElevatedSurface
 import com.example.ui.components.TrainSearchCard
-import com.example.ui.theme.RailNavyContainer
-import com.example.ui.theme.RailNavyPrimary
-import com.example.ui.theme.RailSaffron
-import com.example.ui.theme.RailSaffronContainer
+import com.example.ui.theme.LocalGlassTokens
+import com.example.ui.theme.LocalTabAccent
+import com.example.ui.theme.TabularMonoStyle
 import com.example.ui.viewmodel.RailViewModel
 import com.example.ui.viewmodel.TrainSortOption
 import java.text.SimpleDateFormat
@@ -112,6 +109,9 @@ fun SearchScreen(
     onNavigateToPnr: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
+
     val fromStation by viewModel.fromStation.collectAsState()
     val toStation by viewModel.toStation.collectAsState()
     val journeyDate by viewModel.journeyDate.collectAsState()
@@ -125,8 +125,6 @@ fun SearchScreen(
     val searchValidationError by viewModel.searchValidationError.collectAsState()
 
     val listState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
-
     val focusManager = LocalFocusManager.current
     var userTriggeredSearch by remember { mutableStateOf(false) }
 
@@ -161,7 +159,6 @@ fun SearchScreen(
     var showFromPicker by remember { mutableStateOf(false) }
     var showToPicker by remember { mutableStateOf(false) }
 
-    // Active booking target
     var selectedTrainForBooking by remember { mutableStateOf<TrainEntity?>(null) }
     var selectedClassForBooking by remember { mutableStateOf("3A") }
     var selectedBookingFromCode by remember { mutableStateOf("") }
@@ -242,15 +239,31 @@ fun SearchScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(6.dp))
-            // Route Selection Card
-            Card(
+
+            // Hero Title
+            Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                Text(
+                    text = "Plan Your Journey",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Live 60-day Indian Railways availability & instant berth engine",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Primary Hero Liquid Glass Route Widget
+            LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(28.dp),
+                enableTilt = false,
+                contentPadding = PaddingValues(16.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    // Header text
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -261,22 +274,22 @@ fun SearchScreen(
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(RailNavyContainer),
+                                    .background(accent.primary.copy(alpha = 0.16f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Train,
                                     contentDescription = null,
-                                    tint = RailNavyPrimary,
+                                    tint = accent.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Station Code Route Search",
+                                text = "Route Search",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.primary
+                                color = accent.primary
                             )
                         }
                         Row {
@@ -293,17 +306,17 @@ fun SearchScreen(
                             )
                         }
                     }
+
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Station from input (direct typing with keyboard)
                     StationSearchInputField(
-                        label = "Origin Station (Tap to type code or name)",
+                        label = "Origin Station (Code or Name)",
                         queryText = fromQuery,
                         onQueryChange = { text ->
                             fromQuery = text
                             val match = allStations.find {
                                 it.code.equals(text.trim(), ignoreCase = true) ||
-                                it.name.equals(text.trim(), ignoreCase = true)
+                                    it.name.equals(text.trim(), ignoreCase = true)
                             }
                             viewModel.setFromStation(match)
                         },
@@ -323,7 +336,6 @@ fun SearchScreen(
                         modifier = Modifier.testTag("from_station_input")
                     )
 
-                    // Swap button divider
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -335,37 +347,38 @@ fun SearchScreen(
                                 .fillMaxWidth()
                                 .align(Alignment.Center)
                                 .padding(end = 48.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            color = tokens.tonalBorder
                         )
-                        IconButton(
+                        LiquidGlassSurface(
+                            shape = CircleShape,
                             onClick = {
                                 focusManager.clearFocus()
                                 viewModel.swapStations()
                             },
+                            tintColor = accent.primary.copy(alpha = 0.18f),
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(RailNavyContainer)
+                                .size(38.dp)
                                 .testTag("swap_stations_btn")
                         ) {
                             Icon(
                                 imageVector = Icons.Default.SwapVert,
                                 contentDescription = "Swap stations",
-                                tint = RailNavyPrimary,
-                                modifier = Modifier.size(20.dp)
+                                tint = accent.primary,
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .align(Alignment.Center)
                             )
                         }
                     }
 
-                    // Station to input (direct typing with keyboard)
                     StationSearchInputField(
-                        label = "Destination Station (Tap to type code or name)",
+                        label = "Destination Station (Code or Name)",
                         queryText = toQuery,
                         onQueryChange = { text ->
                             toQuery = text
                             val match = allStations.find {
                                 it.code.equals(text.trim(), ignoreCase = true) ||
-                                it.name.equals(text.trim(), ignoreCase = true)
+                                    it.name.equals(text.trim(), ignoreCase = true)
                             }
                             viewModel.setToStation(match)
                         },
@@ -384,7 +397,6 @@ fun SearchScreen(
                         placeholder = "e.g. HWH, Howrah, MMCT, Mumbai",
                         onImeAction = {
                             focusManager.clearFocus()
-                            userTriggeredSearch = true
                             viewModel.searchTrains()
                         },
                         modifier = Modifier.testTag("to_station_input")
@@ -392,11 +404,10 @@ fun SearchScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Popular Routes Shortcuts
                     Text(
-                        text = "Popular Routes",
+                        text = "Popular Corridors",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -410,10 +421,15 @@ fun SearchScreen(
                         POPULAR_ROUTES.forEach { route ->
                             val isCurrent = (fromStation?.code == route.fromCode && toStation?.code == route.toCode)
                             AssistChip(
-                                onClick = {
-                                    viewModel.selectRouteByCodes(route.fromCode, route.toCode)
+                                onClick = { viewModel.selectRouteByCodes(route.fromCode, route.toCode) },
+                                label = {
+                                    Text(
+                                        route.label,
+                                        style = TabularMonoStyle,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                                    )
                                 },
-                                label = { Text(route.label, fontSize = 11.sp) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.CompareArrows,
@@ -423,8 +439,9 @@ fun SearchScreen(
                                 },
                                 colors = if (isCurrent) {
                                     AssistChipDefaults.assistChipColors(
-                                        containerColor = RailNavyContainer,
-                                        labelColor = RailNavyPrimary
+                                        containerColor = accent.primary.copy(alpha = 0.22f),
+                                        labelColor = accent.primary,
+                                        leadingIconContentColor = accent.primary
                                     )
                                 } else {
                                     AssistChipDefaults.assistChipColors()
@@ -435,14 +452,13 @@ fun SearchScreen(
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    HorizontalDivider(color = tokens.tonalBorder)
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Journey Date Selection Chips
                     Text(
                         text = "Journey Date",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -465,13 +481,14 @@ fun SearchScreen(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { viewModel.setJourneyDate(dateStr) },
-                                label = { Text(label, fontSize = 12.sp) },
+                                label = { Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) },
                                 leadingIcon = if (isSelected) {
                                     { Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(14.dp)) }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = RailNavyPrimary,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = accent.primary,
+                                    selectedLabelColor = Color(0xFF04131A),
+                                    selectedLeadingIconColor = Color(0xFF04131A)
                                 )
                             )
                         }
@@ -479,17 +496,15 @@ fun SearchScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Validation Alert Banner
                     if (searchValidationError != null) {
-                        Card(
+                        TonalElevatedSurface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 12.dp)
                                 .testTag("search_validation_alert"),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            )
+                            shape = RoundedCornerShape(14.dp),
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -526,26 +541,20 @@ fun SearchScreen(
                         }
                     }
 
-                    // Search Trains Button
-                    Button(
+                    // Primary Glossy Pill CTA
+                    GlossyPillButton(
                         onClick = {
-                            // If fromStation is not yet set, try matching fromQuery
                             if (fromStation == null && fromQuery.isNotBlank()) {
                                 val clean = fromQuery.trim()
                                 val match = allStations.find { it.code.equals(clean, ignoreCase = true) }
                                     ?: allStations.find { it.name.contains(clean, ignoreCase = true) }
-                                if (match != null) {
-                                    viewModel.setFromStation(match)
-                                }
+                                if (match != null) viewModel.setFromStation(match)
                             }
-                            // If toStation is not yet set, try matching toQuery
                             if (toStation == null && toQuery.isNotBlank()) {
                                 val clean = toQuery.trim()
                                 val match = allStations.find { it.code.equals(clean, ignoreCase = true) }
                                     ?: allStations.find { it.name.contains(clean, ignoreCase = true) }
-                                if (match != null) {
-                                    viewModel.setToStation(match)
-                                }
+                                if (match != null) viewModel.setToStation(match)
                             }
                             focusManager.clearFocus()
                             userTriggeredSearch = true
@@ -553,35 +562,31 @@ fun SearchScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("search_trains_btn"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary)
+                            .testTag("search_trains_btn")
                     ) {
                         if (isSearching) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = Color.White,
+                                color = Color(0xFF04131A),
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Querying Room Database...", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("Searching Database...", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         } else {
                             Icon(Icons.Default.Search, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Search Trains", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Search Trains", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                         }
                     }
                 }
             }
         }
 
-        // Sorting Options Bar
+        // Sort Bar
         item {
-            Card(
+            TonalElevatedSurface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                shape = RoundedCornerShape(18.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(
@@ -589,14 +594,14 @@ fun SearchScreen(
                         modifier = Modifier.padding(bottom = 6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Sort,
+                            imageVector = Icons.AutoMirrored.Filled.Sort,
                             contentDescription = null,
-                            tint = RailNavyPrimary,
+                            tint = accent.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Sort Trains By:",
+                            text = "Sort Trains By",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -609,66 +614,54 @@ fun SearchScreen(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // 1. Departure earliest
                         FilterChip(
                             selected = sortOption == TrainSortOption.DEPARTURE_EARLIEST,
                             onClick = { viewModel.setSortOption(TrainSortOption.DEPARTURE_EARLIEST) },
                             label = { Text("Departure (Early)", fontSize = 12.sp) },
-                            leadingIcon = {
-                                Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(14.dp))
-                            },
+                            leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = RailNavyPrimary,
-                                selectedLabelColor = Color.White,
-                                selectedLeadingIconColor = Color.White
+                                selectedContainerColor = accent.primary,
+                                selectedLabelColor = Color(0xFF04131A),
+                                selectedLeadingIconColor = Color(0xFF04131A)
                             ),
                             modifier = Modifier.testTag("sort_chip_departure")
                         )
 
-                        // 2. Duration shortest
                         FilterChip(
                             selected = sortOption == TrainSortOption.DURATION_FASTEST,
                             onClick = { viewModel.setSortOption(TrainSortOption.DURATION_FASTEST) },
                             label = { Text("Fastest Duration", fontSize = 12.sp) },
-                            leadingIcon = {
-                                Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(14.dp))
-                            },
+                            leadingIcon = { Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = RailNavyPrimary,
-                                selectedLabelColor = Color.White,
-                                selectedLeadingIconColor = Color.White
+                                selectedContainerColor = accent.primary,
+                                selectedLabelColor = Color(0xFF04131A),
+                                selectedLeadingIconColor = Color(0xFF04131A)
                             ),
                             modifier = Modifier.testTag("sort_chip_duration")
                         )
 
-                        // 3. Fare lowest
                         FilterChip(
                             selected = sortOption == TrainSortOption.FARE_LOWEST,
                             onClick = { viewModel.setSortOption(TrainSortOption.FARE_LOWEST) },
                             label = { Text("Lowest Fare", fontSize = 12.sp) },
-                            leadingIcon = {
-                                Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(14.dp))
-                            },
+                            leadingIcon = { Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = RailNavyPrimary,
-                                selectedLabelColor = Color.White,
-                                selectedLeadingIconColor = Color.White
+                                selectedContainerColor = accent.primary,
+                                selectedLabelColor = Color(0xFF04131A),
+                                selectedLeadingIconColor = Color(0xFF04131A)
                             ),
                             modifier = Modifier.testTag("sort_chip_fare")
                         )
 
-                        // 4. Train Name
                         FilterChip(
                             selected = sortOption == TrainSortOption.NAME_AZ,
                             onClick = { viewModel.setSortOption(TrainSortOption.NAME_AZ) },
                             label = { Text("Train Name", fontSize = 12.sp) },
-                            leadingIcon = {
-                                Icon(Icons.Default.SortByAlpha, contentDescription = null, modifier = Modifier.size(14.dp))
-                            },
+                            leadingIcon = { Icon(Icons.Default.SortByAlpha, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = RailNavyPrimary,
-                                selectedLabelColor = Color.White,
-                                selectedLeadingIconColor = Color.White
+                                selectedContainerColor = accent.primary,
+                                selectedLabelColor = Color(0xFF04131A),
+                                selectedLeadingIconColor = Color(0xFF04131A)
                             ),
                             modifier = Modifier.testTag("sort_chip_name")
                         )
@@ -677,7 +670,7 @@ fun SearchScreen(
             }
         }
 
-        // Class Filters Row
+        // Coach Class Filters
         item {
             Row(
                 modifier = Modifier
@@ -687,7 +680,7 @@ fun SearchScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Coach Class:",
+                    text = "Class:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -697,10 +690,10 @@ fun SearchScreen(
                     FilterChip(
                         selected = isSelected,
                         onClick = { viewModel.setClassFilter(cClass) },
-                        label = { Text(cClass, fontSize = 12.sp) },
+                        label = { Text(cClass, style = TabularMonoStyle, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = RailNavyPrimary,
-                            selectedLabelColor = Color.White
+                            selectedContainerColor = accent.primary,
+                            selectedLabelColor = Color(0xFF04131A)
                         ),
                         modifier = Modifier.testTag("class_filter_$cClass")
                     )
@@ -708,7 +701,7 @@ fun SearchScreen(
             }
         }
 
-        // Search Results Section Header
+        // Results Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -718,8 +711,7 @@ fun SearchScreen(
                 Column {
                     Text(
                         text = "Available Trains (${filteredResults.size})",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -728,22 +720,19 @@ fun SearchScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
                 if (isSearching) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = accent.primary)
                 }
             }
         }
 
-        // Empty state
         if (filteredResults.isEmpty() && !isSearching) {
             item {
-                Card(
+                TonalElevatedSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                        .padding(vertical = 8.dp),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -754,8 +743,8 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Default.Train,
                             contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(48.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
@@ -764,7 +753,7 @@ fun SearchScreen(
                             } else {
                                 "No direct or connecting trains found"
                             },
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             textAlign = TextAlign.Center
                         )
@@ -776,37 +765,34 @@ fun SearchScreen(
                                 "Route between ${fromStation?.code ?: "origin"} and ${toStation?.code ?: "destination"} has no operating trains on $journeyDate."
                             },
                             fontSize = 12.sp,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (searchResults.isNotEmpty() && selectedClassFilter != "ALL") {
-                                Button(
+                                GlossyPillButton(
                                     onClick = { viewModel.setClassFilter("ALL") },
-                                    colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary)
+                                    minHeight = 40.dp
                                 ) {
-                                    Text("Show All Classes", fontSize = 12.sp)
+                                    Text("Show All Classes", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             } else {
                                 OutlinedButton(
-                                    onClick = { viewModel.swapStations() }
+                                    onClick = { viewModel.swapStations() },
+                                    shape = CircleShape
                                 ) {
                                     Icon(Icons.Default.SwapVert, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Try Reverse Route", fontSize = 12.sp)
+                                    Text("Reverse Route", fontSize = 12.sp)
                                 }
 
-                                Button(
-                                    onClick = {
-                                        viewModel.selectRouteByCodes("NDLS", "HWH")
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = RailNavyPrimary)
+                                GlossyPillButton(
+                                    onClick = { viewModel.selectRouteByCodes("NDLS", "HWH") },
+                                    minHeight = 40.dp
                                 ) {
-                                    Text("Load NDLS ⇄ HWH", fontSize = 12.sp)
+                                    Text("Load NDLS ⇄ HWH", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -814,7 +800,6 @@ fun SearchScreen(
                 }
             }
         } else {
-            // Train Cards List
             items(filteredResults) { trainWithAvail ->
                 TrainSearchCard(
                     trainWithAvail = trainWithAvail,
@@ -829,7 +814,7 @@ fun SearchScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(120.dp))
         }
     }
 }
@@ -848,9 +833,10 @@ fun StationSearchInputField(
     imeAction: ImeAction = ImeAction.Next,
     onImeAction: () -> Unit = {}
 ) {
+    val accent = LocalTabAccent.current
+    val tokens = LocalGlassTokens.current
     var isFocused by remember { mutableStateOf(false) }
 
-    // Filter matching stations
     val suggestions = remember(queryText, allStations, isFocused) {
         if (!isFocused || queryText.isBlank()) {
             emptyList()
@@ -858,9 +844,9 @@ fun StationSearchInputField(
             val q = queryText.trim().lowercase()
             allStations.filter { st ->
                 st.code.lowercase().contains(q) ||
-                st.name.lowercase().contains(q) ||
-                st.city.lowercase().contains(q) ||
-                st.state.lowercase().contains(q)
+                    st.name.lowercase().contains(q) ||
+                    st.city.lowercase().contains(q) ||
+                    st.state.lowercase().contains(q)
             }.take(5)
         }
     }
@@ -876,13 +862,13 @@ fun StationSearchInputField(
                 }
             },
             label = { Text(label, fontSize = 12.sp) },
-            placeholder = { Text(placeholder, fontSize = 12.sp, color = Color.Gray) },
+            placeholder = { Text(placeholder, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             singleLine = true,
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
-                    tint = if (selectedStation != null) RailNavyPrimary else Color.Gray,
+                    tint = if (selectedStation != null) accent.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
             },
@@ -893,16 +879,17 @@ fun StationSearchInputField(
                 ) {
                     if (selectedStation != null) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = RailNavyPrimary,
+                            shape = CircleShape,
+                            color = accent.primary,
                             modifier = Modifier.padding(end = 4.dp)
                         ) {
                             Text(
                                 text = selectedStation.code,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
+                                style = TabularMonoStyle,
+                                color = Color(0xFF04131A),
+                                fontWeight = FontWeight.Black,
                                 fontSize = 11.sp,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
                         }
                     }
@@ -914,7 +901,7 @@ fun StationSearchInputField(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Clear",
-                                tint = Color.Gray,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -930,13 +917,13 @@ fun StationSearchInputField(
                 onSearch = { onImeAction() },
                 onDone = { onImeAction() }
             ),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = RailNavyPrimary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                focusedLabelColor = RailNavyPrimary,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                focusedBorderColor = accent.primary,
+                unfocusedBorderColor = tokens.tonalBorder,
+                focusedLabelColor = accent.primary,
+                focusedContainerColor = tokens.tonalFill,
+                unfocusedContainerColor = tokens.tonalFill
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -945,16 +932,14 @@ fun StationSearchInputField(
                 }
         )
 
-        // Live Suggestions dropdown card
         if (isFocused && suggestions.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Card(
+            Spacer(modifier = Modifier.height(6.dp))
+            TonalElevatedSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("suggestions_${label.lowercase().replace(" ", "_")}"),
-                shape = RoundedCornerShape(10.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                shape = RoundedCornerShape(16.dp),
+                containerColor = if (tokens.isDark) Color(0xF00E1528) else Color(0xFAFFFFFF)
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     suggestions.forEach { station ->
@@ -970,16 +955,17 @@ fun StationSearchInputField(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = RailNavyContainer,
+                                shape = CircleShape,
+                                color = accent.primary.copy(alpha = 0.16f),
                                 modifier = Modifier.padding(end = 10.dp)
                             ) {
                                 Text(
                                     text = station.code,
-                                    color = RailNavyPrimary,
+                                    style = TabularMonoStyle,
+                                    color = accent.primary,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -998,8 +984,8 @@ fun StationSearchInputField(
                         }
                         if (station != suggestions.last()) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.padding(horizontal = 8.dp)
+                                color = tokens.tonalBorder,
+                                modifier = Modifier.padding(horizontal = 10.dp)
                             )
                         }
                     }
